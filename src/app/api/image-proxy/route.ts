@@ -12,9 +12,14 @@ export async function GET(request: Request) {
   }
 
   try {
+    const parsedTarget = new URL(imageUrl);
+    const referer = parsedTarget.hostname.includes('doubanio.com')
+      ? 'https://movie.douban.com/'
+      : parsedTarget.origin;
+
     const imageResponse = await fetch(imageUrl, {
       headers: {
-        Referer: 'https://movie.douban.com/',
+        Referer: referer,
         'User-Agent':
           'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36',
       },
@@ -41,6 +46,10 @@ export async function GET(request: Request) {
     if (contentType) {
       headers.set('Content-Type', contentType);
     }
+
+    // 允许跨域
+    headers.set('Access-Control-Allow-Origin', '*');
+    headers.set('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS');
 
     // 设置缓存头（可选）
     headers.set('Cache-Control', 'public, max-age=15720000, s-maxage=15720000'); // 缓存半年
